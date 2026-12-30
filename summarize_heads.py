@@ -76,7 +76,7 @@ def panels(out,main,matched):
     fig.savefig(out/'batch_comparison.png',dpi=160)
     plt.close(fig)
 
-def run(out,other):
+def run(out):
     cfg=json.loads((out/'settings.json').read_text(encoding='utf8'))
     seeds=cfg['seeds']
     assert set(cfg['batches'])==set(B) and len(seeds)==3
@@ -105,13 +105,6 @@ def run(out,other):
         for rows,kind in [(main,'epoch20'),(matched,'step1940')]:
             summary.append(stats([r for r in rows if int(r['batch'])==b],kind,b))
         hist[b]=[read(out/f'b{b}_s{s}'/'epochs.csv') for s in seeds]
-    if other:
-        alt=json.loads((other/'settings.json').read_text(encoding='utf8'))
-        for field in ['source','seeds','lr','betas','epochs','topk','tau','alpha','drop_last']:
-            assert alt[field]==cfg[field]
-        assert alt['batches']==[64] and alt['objective']=='CrossOnly'
-        verify(other)
-        summary.append(stats(read(other/'scores.csv'),'cross_only_epoch20',64))
     table(out/'summary.csv',summary)
     classes='airplane car bird cat deer dog frog horse ship truck'.split()
     ref=np.loadtxt(src/'tac_confusion.csv',delimiter=',',dtype=int)
@@ -125,10 +118,6 @@ def run(out,other):
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('--run')
-    p.add_argument('--other')
     a=p.parse_args()
     primary=ROOT/a.run if a.run else latest()
-    link=primary/'ablation_source.txt'
-    other=ROOT/a.other if a.other else (ROOT/link.read_text(encoding='utf8').strip() if link.exists() else None)
-    run(primary,other)
-    if other: link.write_text(str(other.relative_to(ROOT)),encoding='utf8')
+    run(primary)

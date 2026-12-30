@@ -101,16 +101,16 @@ def train_one(data,device,batch,seed,out,log,objective=Objective):
     log(f'B{batch} S{seed} final ACC {metrics["correct"]}/10000 NMI {metrics["NMI"]:.5f} ARI {metrics["ARI"]:.5f}')
     return result
 
-def run(a,objective=Objective):
+def run(a):
     env=setup(42,a.threads,a.device)
     torch.use_deterministic_algorithms(True)
     src=source_dir(a.source)
     data,meta=graph(src)
-    out=ROOT/'results'/(('heads_' if objective is Objective else 'simplified_')+datetime.now().strftime('%Y%m%d_%H%M%S_%f'))
+    out=ROOT/'results'/('heads_'+datetime.now().strftime('%Y%m%d_%H%M%S_%f'))
     out.mkdir()
     config=dict(env=env,source=str(src.relative_to(ROOT)),knn=meta,epochs=20,batches=a.batches,
         seeds=a.seeds,topk=50,tau=.5,alpha=5.,optimizer='Adam',lr=.001,betas=[.9,.99],drop_last=True,
-        trainable=537620,objective=objective.__name__,primary='batch=512, epoch=20' if objective is Objective else 'batch=64, epoch=20',test_head='image',training_labels=False)
+        trainable=537620,objective=Objective.__name__,primary='batch=512, epoch=20',test_head='image',training_labels=False)
     write_json(out/'settings.json',config)
     def log(msg):
         line=f'{datetime.now().isoformat(timespec="seconds")} {msg}'
@@ -121,7 +121,7 @@ def run(a,objective=Objective):
     results=[]
     for seed in a.seeds:
         for batch in a.batches:
-            results.append(train_one(data,env['device'],batch,seed,out,log,objective))
+            results.append(train_one(data,env['device'],batch,seed,out,log))
             table(out/'scores.csv',results)
     log('All scheduled 20-epoch runs finished.')
 if __name__=='__main__':

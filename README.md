@@ -60,7 +60,13 @@ python matched_steps.py
 python summarize_heads.py
 ~~~
 
-完成主流程后运行 `python pairing_check.py` 和 `python verify_pairing.py` 检查复制、正确配对及打乱配对三种条件。用 `python ablate_distill.py` 训练简化蒸馏对照。汇总时可将新生成的简化实验相对路径传给 `python summarize_heads.py --other`。主实验默认读取最近一次成功运行的目录，重做实验时请区分不同时间的缓存和结果。
+完成主流程后运行 `python pairing_check.py` 和 `python verify_pairing.py` 检查复制、正确配对及打乱配对三种条件。主实验默认读取最近一次成功运行的目录，重做实验时请区分不同时间的缓存和结果。
+
+### 批量变化与逐图预测
+
+完成四组批量训练后运行 `python batch_changes.py`。也可用 `--run results/heads_...` 指定训练目录。脚本按测试图编号比较批量 64 和 512 在第 20 轮的匹配标签，使用相同种子，不需要重新训练。公开仓库仅提供[汇总计数](metrics/batch_changes.csv)，逐图分析需要本地训练产生的预测文件。
+
+三个种子下，批量 512 分别多分对 30、26、30 张。预测类别发生变化的图像分别有 431、413、371 张，包括两次都分错但错分到不同类别的图像。每次都改变预测类别的有 122 张。固定轮数时两组更新次数不同，无法把差异单独归因于批量。
 
 ## Tiny ImageNet-200 扩展实验
 
